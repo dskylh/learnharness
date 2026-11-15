@@ -33,6 +33,8 @@ jobs:
 
       - run: npm ci
 
+      - run: npm run plugins:setup
+
       - run: npm run build
 
       - name: Smoke provider runtime

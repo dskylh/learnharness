@@ -38,7 +38,7 @@ export function TtsButton({
 		icon = <Volume2 className="size-3.5 text-foreground" />;
 		label = "Resume narration";
 	} else if (status === "error") {
-		icon = <AlertCircle className="size-3.5 text-red-500" />;
+		icon = <AlertCircle className="size-3.5 text-error" />;
 		label = errorMessage || "Narration failed";
 	}
 
