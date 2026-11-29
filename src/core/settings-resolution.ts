@@ -29,11 +29,14 @@ import type { SearchEngineId } from "./search.ts";
 import type { ResolvedTtsSettings } from "./contracts/tts.ts";
 import {
 	BACKGROUND_MODEL_ROLES,
+	DISCLOSURE_KINDS,
 	FACTORY_SETTINGS,
 	MODEL_SLOTS,
 	ROLE_SLOT,
 	type AgentSettings,
+	type AppearanceSettings,
 	type BackgroundModelRole,
+	type DisclosureKind,
 	type FactorySettings,
 	type GeneralSettings,
 	type DictationSettings,
@@ -70,6 +73,11 @@ export interface EffectiveModelSpec {
 
 /** The concrete appearance view — same shape as the factory's. */
 export type EffectiveAppearance = FactorySettings["appearance"];
+
+export function resolveExpandByDefault(stored: AppearanceSettings["expandByDefault"]): Record<DisclosureKind, boolean> {
+	const factory = FACTORY_SETTINGS.appearance.expandByDefault;
+	return Object.fromEntries(DISCLOSURE_KINDS.map((kind) => [kind, stored?.[kind] ?? factory[kind]])) as Record<DisclosureKind, boolean>;
+}
 
 /** The concrete view: every knob resolved, no absent fields. */
 export interface EffectiveSettings {
@@ -234,11 +242,15 @@ export function resolveSettings(record: UserSettings | null): EffectiveSettings 
 			proseFontSize: appearance.proseFontSize ?? factoryAppearance.proseFontSize,
 			codeLigatures: appearance.codeLigatures ?? factoryAppearance.codeLigatures,
 			sessionNameSerif: appearance.sessionNameSerif ?? factoryAppearance.sessionNameSerif,
+			compactSessionList: appearance.compactSessionList ?? factoryAppearance.compactSessionList,
+			transcriptMaxWidth: appearance.transcriptMaxWidth ?? factoryAppearance.transcriptMaxWidth,
+			adaptiveQuestions: appearance.adaptiveQuestions ?? factoryAppearance.adaptiveQuestions,
 			mdRendering: {
 				headingWeight: md.headingWeight ?? factoryMd.headingWeight,
 				boldColor: md.boldColor ?? factoryMd.boldColor,
 				italicColor: md.italicColor ?? factoryMd.italicColor,
 			},
+			expandByDefault: resolveExpandByDefault(appearance.expandByDefault),
 		},
 		graph: {
 			// Wave 7 collapse (owner ruling 2026-09-23): the master switch ONLY —
